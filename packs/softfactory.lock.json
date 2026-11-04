@@ -1,0 +1,28 @@
+{
+  "lock_version": "sha256-framed-v1",
+  "suite_name": "softfactory-production-evals",
+  "suite_version": "0.1.0",
+  "spec_sha256": "ef67fb66153a1d35f9708e81ea972246549e1faa4967865726fa41bb9b5bef4d",
+  "default_sample_rate_bp": 1000,
+  "categories": {
+    "prompt_fidelity": {
+      "baseline_pass_rate": 0.92,
+      "floor_pass_rate": 0.8,
+      "max_drop": 0.06,
+      "sample_rate_bp": 1000
+    },
+    "retrieval": {
+      "baseline_pass_rate": 0.96,
+      "floor_pass_rate": 0.88,
+      "max_drop": 0.04,
+      "sample_rate_bp": 2000
+    },
+    "tool_use": {
+      "baseline_pass_rate": 0.94,
+      "floor_pass_rate": 0.85,
+      "max_drop": 0.05,
+      "sample_rate_bp": 1500
+    }
+  },
+  "overall_lock_digest": "9880150ece1c2ec24c31fdab61cb2b65a15558d82f391852028b2c5513b724fc"
+}

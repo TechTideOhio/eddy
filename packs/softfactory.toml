@@ -1,0 +1,59 @@
+[suite]
+name = "softfactory-production-evals"
+version = "0.1.0"
+description = "Online production evaluations with deterministic sampling, drift alerting, and shadow deployments"
+
+[sampling]
+default_rate_bp = 1000 # 10.00%
+salt = "softfactory-prod-v1"
+
+[sampling.category_rates_bp]
+retrieval = 2000 # 20.00% (oversample high-risk retrieval)
+tool_use = 1500 # 15.00%
+prompt_fidelity = 1000 # 10.00%
+
+[drift]
+window_size = 30
+cusum_k = 0.02
+cusum_h_warn = 1.2
+cusum_h_page = 2.5
+wilson_z = 1.96
+max_drop = 0.05
+
+[shadow]
+candidate_id = "candidate-claude-3-7-sonnet"
+model_tag = "claude-3-7-sonnet-20250219"
+prompt_tag = "prompts-v2.4"
+mcnemar_alpha = 0.05
+max_regression_delta = 0.03
+enforce_user_isolated = true
+
+[category.retrieval]
+baseline_pass_rate = 0.96
+floor_pass_rate = 0.88
+max_drop = 0.04
+judge_tpr = 0.95
+judge_tnr = 0.98
+description = "Throughline Studio vector retrieval, chunk grounding, and RLS tenant isolation"
+
+[category.tool_use]
+baseline_pass_rate = 0.94
+floor_pass_rate = 0.85
+max_drop = 0.05
+judge_tpr = 0.92
+judge_tnr = 0.96
+description = "Agent MCP tool call syntax, argument schemas, and permission firewalls"
+
+[category.prompt_fidelity]
+baseline_pass_rate = 0.92
+floor_pass_rate = 0.80
+max_drop = 0.06
+judge_tpr = 0.90
+judge_tnr = 0.95
+description = "System prompt persona compliance, tone, formatting, and boundary adherence"
+
+[economics]
+daily_traffic_traces = 100000
+judge_cost_per_eval_usd = 0.004
+shadow_replay_cost_usd = 0.008
+prevented_incident_cost_usd = 15000.0
