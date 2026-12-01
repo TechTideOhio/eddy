@@ -7,7 +7,9 @@ use thiserror::Error;
 
 #[derive(Debug, Error)]
 pub enum ShadowError {
-    #[error("shadow candidate isolation violation: record {trace_id} was marked user_visible=true!")]
+    #[error(
+        "shadow candidate isolation violation: record {trace_id} was marked user_visible=true!"
+    )]
     UserVisibleLeak { trace_id: String },
     #[error("paired trace mismatch: {0}")]
     DataMismatch(String),
@@ -67,8 +69,7 @@ pub fn evaluate_shadow_candidate(
     }
 
     // Group paired by category
-    let mut paired_by_cat: BTreeMap<String, Vec<(&JudgeVerdict, &ShadowVerdict)>> =
-        BTreeMap::new();
+    let mut paired_by_cat: BTreeMap<String, Vec<(&JudgeVerdict, &ShadowVerdict)>> = BTreeMap::new();
     for sv in shadow_verdicts {
         if let Some(lv) = live_map.get(&sv.trace_id) {
             paired_by_cat
@@ -188,13 +189,19 @@ pub fn evaluate_shadow_candidate(
         match decision {
             ShadowDecision::Reject => {
                 overall_decision = ShadowDecision::Reject;
-                summary_reasons.push(format!("Category '{cat_name}' REJECTED: {}", reasons.join("; ")));
+                summary_reasons.push(format!(
+                    "Category '{cat_name}' REJECTED: {}",
+                    reasons.join("; ")
+                ));
             }
             ShadowDecision::Hold => {
                 if overall_decision != ShadowDecision::Reject {
                     overall_decision = ShadowDecision::Hold;
                 }
-                summary_reasons.push(format!("Category '{cat_name}' HELD: {}", reasons.join("; ")));
+                summary_reasons.push(format!(
+                    "Category '{cat_name}' HELD: {}",
+                    reasons.join("; ")
+                ));
             }
             ShadowDecision::Promote => {
                 // keep current overall unless rejected/held

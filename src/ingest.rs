@@ -159,10 +159,7 @@ pub fn load_shadow_verdicts(path: impl AsRef<Path>) -> Result<Vec<ShadowVerdict>
     Ok(verdicts)
 }
 
-pub fn write_traces(
-    path: impl AsRef<Path>,
-    traces: &[ProductionTrace],
-) -> Result<(), IngestError> {
+pub fn write_traces(path: impl AsRef<Path>, traces: &[ProductionTrace]) -> Result<(), IngestError> {
     let p = path.as_ref();
     let mut file = File::create(p).map_err(|e| IngestError::Io {
         path: p.display().to_string(),

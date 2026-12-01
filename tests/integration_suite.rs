@@ -10,7 +10,9 @@ use eddy::repo_audit::audit_repository;
 use eddy::sample::{compute_hash_bucket, is_sampled, sample_traces};
 use eddy::shadow::{evaluate_shadow_candidate, ShadowDecision};
 use eddy::spec::EddySpec;
-use eddy::stats::{exact_mcnemar_test, rogan_gladen_estimator, wilson_score_interval, CusumDetector};
+use eddy::stats::{
+    exact_mcnemar_test, rogan_gladen_estimator, wilson_score_interval, CusumDetector,
+};
 use std::path::Path;
 
 #[test]
@@ -20,7 +22,10 @@ fn test_deterministic_sampler() {
 
     let bucket1 = compute_hash_bucket(salt, trace_id);
     let bucket2 = compute_hash_bucket(salt, trace_id);
-    assert_eq!(bucket1, bucket2, "Hash bucket must be strictly deterministic");
+    assert_eq!(
+        bucket1, bucket2,
+        "Hash bucket must be strictly deterministic"
+    );
 
     let (sampled_100, _) = is_sampled(salt, trace_id, 10000);
     assert!(sampled_100, "10000 bp must always sample");
@@ -80,11 +85,17 @@ fn test_verdict_ledger_merkle_chain_and_tamper() {
     ledger.append(v2);
 
     assert_eq!(ledger.entries.len(), 2);
-    assert!(ledger.verify().is_ok(), "Untampered ledger must pass verification");
+    assert!(
+        ledger.verify().is_ok(),
+        "Untampered ledger must pass verification"
+    );
 
     // Tamper with first entry verdict
     ledger.entries[0].verdict.passed = false;
-    assert!(ledger.verify().is_err(), "Tampered ledger must fail verification");
+    assert!(
+        ledger.verify().is_err(),
+        "Tampered ledger must fail verification"
+    );
 }
 
 #[test]
@@ -104,7 +115,10 @@ fn test_cusum_and_wilson_statistics() {
         cusum.update(1.0);
     }
     assert!(cusum.current_s > 0.0);
-    assert!(cusum.is_page(), "Consecutive failures must trigger CUSUM page alert");
+    assert!(
+        cusum.is_page(),
+        "Consecutive failures must trigger CUSUM page alert"
+    );
 
     let wilson = wilson_score_interval(95, 100, 1.96);
     assert!(wilson.point > 0.94 && wilson.point < 0.96);
@@ -145,16 +159,26 @@ fn test_online_drift_clean_vs_drifting() {
 
     // 1. Clean traces
     let clean_traces = load_traces("packs/fixtures/production_traces_clean.jsonl").unwrap();
-    let (ledger_clean, _) = run_judge_pipeline(&clean_traces, JudgeAdapter::BuiltinRules, 4).unwrap();
-    let verdicts_clean: Vec<_> = ledger_clean.entries.into_iter().map(|e| e.verdict).collect();
+    let (ledger_clean, _) =
+        run_judge_pipeline(&clean_traces, JudgeAdapter::BuiltinRules, 4).unwrap();
+    let verdicts_clean: Vec<_> = ledger_clean
+        .entries
+        .into_iter()
+        .map(|e| e.verdict)
+        .collect();
     let drift_clean = analyze_drift(&spec, &verdicts_clean);
     assert_eq!(drift_clean.overall_severity, DriftSeverity::Ok);
     assert!(!drift_clean.has_critical_drift);
 
     // 2. Drifting traces (retrieval drops from 96% down to ~70%)
     let drift_traces = load_traces("packs/fixtures/production_traces_drifting.jsonl").unwrap();
-    let (ledger_drift, _) = run_judge_pipeline(&drift_traces, JudgeAdapter::BuiltinRules, 4).unwrap();
-    let verdicts_drift: Vec<_> = ledger_drift.entries.into_iter().map(|e| e.verdict).collect();
+    let (ledger_drift, _) =
+        run_judge_pipeline(&drift_traces, JudgeAdapter::BuiltinRules, 4).unwrap();
+    let verdicts_drift: Vec<_> = ledger_drift
+        .entries
+        .into_iter()
+        .map(|e| e.verdict)
+        .collect();
     let drift_result = analyze_drift(&spec, &verdicts_drift);
     assert_eq!(drift_result.overall_severity, DriftSeverity::Page);
     assert!(drift_result.has_critical_drift);
@@ -169,23 +193,35 @@ fn test_shadow_deployment_isolation_and_gating() {
     let spec = EddySpec::from_file(spec_path).expect("Failed to load spec");
 
     let clean_traces = load_traces("packs/fixtures/production_traces_clean.jsonl").unwrap();
-    let (ledger_clean, _) = run_judge_pipeline(&clean_traces, JudgeAdapter::BuiltinRules, 4).unwrap();
-    let live_verdicts: Vec<_> = ledger_clean.entries.into_iter().map(|e| e.verdict).collect();
+    let (ledger_clean, _) =
+        run_judge_pipeline(&clean_traces, JudgeAdapter::BuiltinRules, 4).unwrap();
+    let live_verdicts: Vec<_> = ledger_clean
+        .entries
+        .into_iter()
+        .map(|e| e.verdict)
+        .collect();
 
     // 1. Healthy candidate
-    let shadow_healthy = load_shadow_verdicts("packs/fixtures/candidate_shadow_verdicts.jsonl").unwrap();
-    let decision_healthy = evaluate_shadow_candidate(&spec, &live_verdicts, &shadow_healthy).unwrap();
+    let shadow_healthy =
+        load_shadow_verdicts("packs/fixtures/candidate_shadow_verdicts.jsonl").unwrap();
+    let decision_healthy =
+        evaluate_shadow_candidate(&spec, &live_verdicts, &shadow_healthy).unwrap();
     assert_eq!(decision_healthy.overall_decision, ShadowDecision::Promote);
 
     // 2. Regressing candidate
-    let shadow_reg = load_shadow_verdicts("packs/fixtures/candidate_shadow_regressing.jsonl").unwrap();
+    let shadow_reg =
+        load_shadow_verdicts("packs/fixtures/candidate_shadow_regressing.jsonl").unwrap();
     let decision_reg = evaluate_shadow_candidate(&spec, &live_verdicts, &shadow_reg).unwrap();
     assert_eq!(decision_reg.overall_decision, ShadowDecision::Reject);
 
     // 3. Leaked candidate (user_visible=true)
-    let shadow_leaked = load_shadow_verdicts("packs/fixtures/candidate_shadow_leaked.jsonl").unwrap();
+    let shadow_leaked =
+        load_shadow_verdicts("packs/fixtures/candidate_shadow_leaked.jsonl").unwrap();
     let leak_err = evaluate_shadow_candidate(&spec, &live_verdicts, &shadow_leaked);
-    assert!(leak_err.is_err(), "Must reject candidate that leaks to user");
+    assert!(
+        leak_err.is_err(),
+        "Must reject candidate that leaks to user"
+    );
 }
 
 #[test]
@@ -201,14 +237,21 @@ fn test_lockfile_generation_and_verification() {
 
     // Tamper test: modify spec baseline
     let mut tampered_spec = spec.clone();
-    tampered_spec.category.get_mut("retrieval").unwrap().baseline_pass_rate = 0.50;
+    tampered_spec
+        .category
+        .get_mut("retrieval")
+        .unwrap()
+        .baseline_pass_rate = 0.50;
     assert!(lockfile.verify(spec_path, &tampered_spec).is_err());
 }
 
 #[test]
 fn test_repo_hygiene_audit() {
     let report = audit_repository(".");
-    assert!(report.passed, "Repository must satisfy all 8 Soft Factory hygiene gates");
+    assert!(
+        report.passed,
+        "Repository must satisfy all 8 Soft Factory hygiene gates"
+    );
     assert_eq!(report.passed_gates, 8);
     assert_eq!(report.total_gates, 8);
 }

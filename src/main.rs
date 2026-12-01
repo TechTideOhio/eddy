@@ -35,19 +35,29 @@ pub enum Commands {
     #[command(about = "Initialize a starter eddy.toml specification")]
     Init(InitArgs),
 
-    #[command(about = "Sample a percentage of live traffic traces deterministically by SHA-256 hash")]
+    #[command(
+        about = "Sample a percentage of live traffic traces deterministically by SHA-256 hash"
+    )]
     Sample(SampleArgs),
 
-    #[command(about = "Run asynchronous judges over sampled traces and generate sealed verdict ledger")]
+    #[command(
+        about = "Run asynchronous judges over sampled traces and generate sealed verdict ledger"
+    )]
     Judge(JudgeArgs),
 
-    #[command(about = "Detect online drift per failure category using CUSUM and Wilson score intervals")]
+    #[command(
+        about = "Detect online drift per failure category using CUSUM and Wilson score intervals"
+    )]
     Drift(DriftArgs),
 
-    #[command(about = "Replay and gate shadow candidate models/prompts on live production traffic")]
+    #[command(
+        about = "Replay and gate shadow candidate models/prompts on live production traffic"
+    )]
     Shadow(ShadowArgs),
 
-    #[command(about = "Render production evaluation report (table, Markdown summary, Mermaid, OTel)")]
+    #[command(
+        about = "Render production evaluation report (table, Markdown summary, Mermaid, OTel)"
+    )]
     Report(ReportArgs),
 
     #[command(about = "Generate a sha256-framed-v1 cryptographic lockfile")]
@@ -56,7 +66,9 @@ pub enum Commands {
     #[command(about = "Verify lockfile cryptographic integrity against specification")]
     Verify(VerifyArgs),
 
-    #[command(about = "Audit repository for Soft Factory hygiene, OSS governance, and zero em-dash compliance")]
+    #[command(
+        about = "Audit repository for Soft Factory hygiene, OSS governance, and zero em-dash compliance"
+    )]
     Audit(AuditArgs),
 }
 
@@ -291,7 +303,10 @@ prevented_incident_cost_usd = 15000.0
         );
         println!("{}", serde_json::to_string_pretty(&env).unwrap_or_default());
     } else {
-        println!("Initialized starter eddy specification: {}", args.output.display());
+        println!(
+            "Initialized starter eddy specification: {}",
+            args.output.display()
+        );
     }
     ExitCode::SUCCESS
 }
@@ -446,14 +461,13 @@ fn handle_drift(args: DriftArgs) -> ExitCode {
                 return ExitCode::from(2);
             }
         };
-        let (ledger, _) =
-            match run_judge_pipeline(&traces, JudgeAdapter::BuiltinRules, 4) {
-                Ok(res) => res,
-                Err(e) => {
-                    eprintln!("Judge error: {e}");
-                    return ExitCode::from(2);
-                }
-            };
+        let (ledger, _) = match run_judge_pipeline(&traces, JudgeAdapter::BuiltinRules, 4) {
+            Ok(res) => res,
+            Err(e) => {
+                eprintln!("Judge error: {e}");
+                return ExitCode::from(2);
+            }
+        };
         ledger.entries.into_iter().map(|e| e.verdict).collect()
     } else {
         eprintln!("Error: either --verdicts or --traces must be provided.");
@@ -532,14 +546,13 @@ fn handle_shadow(args: ShadowArgs) -> ExitCode {
                 return ExitCode::from(2);
             }
         };
-        let (ledger, _) =
-            match run_judge_pipeline(&traces, JudgeAdapter::BuiltinRules, 4) {
-                Ok(res) => res,
-                Err(e) => {
-                    eprintln!("Judge error: {e}");
-                    return ExitCode::from(2);
-                }
-            };
+        let (ledger, _) = match run_judge_pipeline(&traces, JudgeAdapter::BuiltinRules, 4) {
+            Ok(res) => res,
+            Err(e) => {
+                eprintln!("Judge error: {e}");
+                return ExitCode::from(2);
+            }
+        };
         ledger.entries.into_iter().map(|e| e.verdict).collect()
     } else {
         eprintln!("Error: either --live or --traces must be provided.");
@@ -567,9 +580,13 @@ fn handle_shadow(args: ShadowArgs) -> ExitCode {
                 analysis.candidate_id, analysis.overall_decision, analysis.total_paired_traces
             ),
             next_actions: match analysis.overall_decision {
-                ShadowDecision::Promote => vec!["Candidate safe to promote to user traffic".to_string()],
+                ShadowDecision::Promote => {
+                    vec!["Candidate safe to promote to user traffic".to_string()]
+                }
                 ShadowDecision::Hold => vec!["Collect additional traffic traces".to_string()],
-                ShadowDecision::Reject => vec!["Do not promote candidate; investigate category regressions".to_string()],
+                ShadowDecision::Reject => {
+                    vec!["Do not promote candidate; investigate category regressions".to_string()]
+                }
             },
             artifacts: Vec::new(),
             data: analysis.clone(),
@@ -624,11 +641,13 @@ fn handle_report(args: ReportArgs) -> ExitCode {
         None
     };
 
-    let shadow_analysis = if let (Some(cand_path), Some(records)) = (&args.candidate, &sampled_records) {
+    let shadow_analysis = if let (Some(cand_path), Some(records)) =
+        (&args.candidate, &sampled_records)
+    {
         if let Ok(shadow_v) = load_shadow_verdicts(cand_path) {
             let sampled_traces: Vec<_> = records.iter().map(|r| r.trace.clone()).collect();
-            let (ledger, _) =
-                run_judge_pipeline(&sampled_traces, JudgeAdapter::BuiltinRules, 4).unwrap_or_default();
+            let (ledger, _) = run_judge_pipeline(&sampled_traces, JudgeAdapter::BuiltinRules, 4)
+                .unwrap_or_default();
             let live_v: Vec<_> = ledger.entries.into_iter().map(|e| e.verdict).collect();
             evaluate_shadow_candidate(&spec, &live_v, &shadow_v).ok()
         } else {
@@ -649,7 +668,10 @@ fn handle_report(args: ReportArgs) -> ExitCode {
         .unwrap_or(0);
 
     let total_n = traces.as_ref().map(|t| t.len()).unwrap_or(100);
-    let sampled_n = sample_summary.as_ref().map(|s| s.sampled_traces).unwrap_or(10);
+    let sampled_n = sample_summary
+        .as_ref()
+        .map(|s| s.sampled_traces)
+        .unwrap_or(10);
     let econ = OnlineEvalEconomics::calculate(&spec, sampled_n, total_n, drifting_cats);
 
     match args.format.to_lowercase().as_str() {
@@ -673,7 +695,10 @@ fn handle_report(args: ReportArgs) -> ExitCode {
         "otel" => {
             if let Some(d) = &drift_analysis {
                 let spans = generate_otel_spans(d, shadow_analysis.as_ref());
-                println!("{}", serde_json::to_string_pretty(&spans).unwrap_or_default());
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&spans).unwrap_or_default()
+                );
             } else {
                 println!("[]");
             }
@@ -721,7 +746,10 @@ fn handle_lock(args: LockArgs) -> ExitCode {
         );
         println!("{}", serde_json::to_string_pretty(&env).unwrap_or_default());
     } else {
-        println!("Generated cryptographic lockfile: {}", args.output.display());
+        println!(
+            "Generated cryptographic lockfile: {}",
+            args.output.display()
+        );
         println!("Overall Lock Digest: {}", lockfile.overall_lock_digest);
     }
     ExitCode::SUCCESS
@@ -766,7 +794,11 @@ fn handle_verify(args: VerifyArgs) -> ExitCode {
         );
         println!("{}", serde_json::to_string_pretty(&env).unwrap_or_default());
     } else {
-        println!("Lockfile {} is cryptographically verified against {}", args.lock.display(), args.spec.display());
+        println!(
+            "Lockfile {} is cryptographically verified against {}",
+            args.lock.display(),
+            args.spec.display()
+        );
     }
     ExitCode::SUCCESS
 }
@@ -808,7 +840,11 @@ fn handle_audit(args: AuditArgs) -> ExitCode {
             "Result: {} / {} gates passed ({})\n",
             report.passed_gates,
             report.total_gates,
-            if report.passed { "COMPLIANT" } else { "NON-COMPLIANT" }
+            if report.passed {
+                "COMPLIANT"
+            } else {
+                "NON-COMPLIANT"
+            }
         );
     }
 

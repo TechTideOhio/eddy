@@ -216,7 +216,9 @@ fn scan_for_forbidden_dashes(dir: &Path, violations: &mut Vec<String>) {
                 scan_for_forbidden_dashes(&path, violations);
             } else if path.is_file() {
                 let ext = path.extension().unwrap_or_default().to_string_lossy();
-                if ["rs", "md", "toml", "json", "jsonl", "yml", "yaml", "ps1"].contains(&ext.as_ref()) {
+                if ["rs", "md", "toml", "json", "jsonl", "yml", "yaml", "ps1"]
+                    .contains(&ext.as_ref())
+                {
                     if let Ok(content) = fs::read_to_string(&path) {
                         if content.contains('\u{2014}') || content.contains('\u{2013}') {
                             violations.push(path.display().to_string());

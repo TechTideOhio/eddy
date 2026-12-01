@@ -70,8 +70,12 @@ pub fn render_terminal_table(
             }
         ));
         out.push_str("----------------------------------------------------------------------------------------\n");
-        out.push_str("Category             | Live Pass| Cand Pass| Delta   | McNemar p-val | Decision \n");
-        out.push_str("---------------------+----------+----------+---------+---------------+----------\n");
+        out.push_str(
+            "Category             | Live Pass| Cand Pass| Delta   | McNemar p-val | Decision \n",
+        );
+        out.push_str(
+            "---------------------+----------+----------+---------+---------------+----------\n",
+        );
 
         for (cat, dec) in &s.categories {
             let dec_str = match dec.decision {
@@ -162,7 +166,9 @@ pub fn render_markdown_summary(
             status_badge, d.window_size
         ));
 
-        md.push_str("| Category | Baseline | Observed | Delta | Wilson 95% CI | CUSUM S | Status |\n");
+        md.push_str(
+            "| Category | Baseline | Observed | Delta | Wilson 95% CI | CUSUM S | Status |\n",
+        );
         md.push_str("|---|:---:|:---:|:---:|:---:|:---:|:---:|\n");
 
         for (cat, rep) in &d.categories {
@@ -261,8 +267,12 @@ pub fn render_mermaid_diagram(drift: &DriftAnalysis, shadow: Option<&ShadowAnaly
     let mut diagram = String::new();
     diagram.push_str("```mermaid\n");
     diagram.push_str("flowchart TD\n");
-    diagram.push_str("    A[\"Live Production Traffic (100k/day)\"] --> B{\"Deterministic SHA-256 Sampler\"}\n");
-    diagram.push_str("    B -->|\"Sampled Traffic\"| C[\"Asynchronous Judge Pool (Bounded std::thread)\"]\n");
+    diagram.push_str(
+        "    A[\"Live Production Traffic (100k/day)\"] --> B{\"Deterministic SHA-256 Sampler\"}\n",
+    );
+    diagram.push_str(
+        "    B -->|\"Sampled Traffic\"| C[\"Asynchronous Judge Pool (Bounded std::thread)\"]\n",
+    );
     diagram.push_str("    B -->|\"Bypassed Traffic\"| D[\"Live Users (Zero Latency Overhead)\"]\n");
     diagram.push_str("    C --> E[(\"Sealed Append-Only Verdict Ledger\")]\n");
     diagram.push_str("    E --> F[\"Per-Category CUSUM & Wilson Drift Detector\"]\n");
@@ -292,7 +302,10 @@ pub fn render_mermaid_diagram(drift: &DriftAnalysis, shadow: Option<&ShadowAnaly
     diagram
 }
 
-pub fn generate_otel_spans(drift: &DriftAnalysis, shadow: Option<&ShadowAnalysis>) -> Vec<OTelSpan> {
+pub fn generate_otel_spans(
+    drift: &DriftAnalysis,
+    shadow: Option<&ShadowAnalysis>,
+) -> Vec<OTelSpan> {
     let mut spans = Vec::new();
 
     spans.push(OTelSpan {

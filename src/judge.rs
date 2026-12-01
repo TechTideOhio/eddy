@@ -96,9 +96,7 @@ pub fn run_judge_pipeline(
             command,
             timeout_ms: _,
             max_retries,
-        } => {
-            run_subprocess_pool(traces, &command, concurrency, max_retries)?
-        }
+        } => run_subprocess_pool(traces, &command, concurrency, max_retries)?,
     };
 
     let mut total_latency = 0;
@@ -139,7 +137,12 @@ pub fn run_judge_pipeline(
 fn evaluate_builtin(trace: &ProductionTrace) -> bool {
     if let Some(output) = &trace.output {
         if let Some(obj) = output.as_object() {
-            if obj.contains_key("error") && !obj.get("error").unwrap_or(&serde_json::Value::Null).is_null() {
+            if obj.contains_key("error")
+                && !obj
+                    .get("error")
+                    .unwrap_or(&serde_json::Value::Null)
+                    .is_null()
+            {
                 return false;
             }
             if let Some(status) = obj.get("status") {
@@ -199,7 +202,9 @@ fn run_subprocess_pool(
                     }
                     if let Ok(output) = child.wait_with_output() {
                         if output.status.success() {
-                            if let Ok(verdict) = serde_json::from_slice::<JudgeVerdict>(&output.stdout) {
+                            if let Ok(verdict) =
+                                serde_json::from_slice::<JudgeVerdict>(&output.stdout)
+                            {
                                 result = Some(verdict);
                                 break;
                             }
@@ -237,7 +242,10 @@ fn run_subprocess_pool(
     }
 
     // Preserve order matching traces
-    let mut map: HashMap<String, JudgeVerdict> = results.into_iter().map(|v| (v.trace_id.clone(), v)).collect();
+    let mut map: HashMap<String, JudgeVerdict> = results
+        .into_iter()
+        .map(|v| (v.trace_id.clone(), v))
+        .collect();
     let mut ordered = Vec::new();
     for t in traces {
         if let Some(v) = map.remove(&t.trace_id) {

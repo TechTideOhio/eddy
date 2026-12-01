@@ -157,23 +157,25 @@ This prevents judge classification noise from triggering false drift alarms.
 
 ## The Complete TideOS Eval Kit
 
-`eddy` delivers Tool 13 in the complete TideOS evaluation and harness stack:
+eddy is Tool 13 in the 15-tool TideOS evaluation stack, orchestrated by [innacle](https://github.com/TechTideOhio/binnacle):
 
-| Tool # | Binary / Dir | Crate Name | Companion Skill | Release Binary | Core Responsibility |
-|:---:|---|---|---|---|---|
-| **1** | `reval` | `reval` | `trace-error-analysis` | `2.07 MB` | Trace Error Analysis (Open/Axial Coding), Rubric Gates, MCP Server |
-| **2** | `gild` | `gild` | `golden-dataset-contract` | `2.46 MB` | Golden Dataset Governance, Schema Validation & Versioning |
-| **3** | `tessel` | `tessel-eval` | `synthetic-eval-dimensions` | `1.97 MB` | Combinatorial Synthetic Scenario Generator (Pairwise Covering Arrays) |
-| **4** | `assay` | `assay-eval` | `deterministic-assertions-first` | `2.09 MB` | Deterministic Assertions First (Layers 1-5) & In-Memory RLS |
-| **5** | `tide-rill` | `tide-rill` | `offline-retrieval-faithfulness` | `1.54 MB` | Offline Retrieval Ranking & Context Faithfulness |
-| **6** | `keel` | `keel-eval` | `trajectory-evals` | `1.91 MB` | Agent Trajectory Alignment & Step Efficiency (14 vs 3 calls) |
-| **7** | `temper` | `temper-eval` | `pass-k-reliability` | `0.89 MB` | Multi-Trial Reliability (pass@k vs pass^k at Real Temperature) |
-| **8** | `parley` | `parley-eval` | `simulated-user-evals` | `1.77 MB` | Simulated Users for Multi-Turn State, Memory & Policy Evals |
-| **9** | `gavel` | `gavel-eval` | `llm-judge-calibration` | `1.78 MB` | Classifier-Calibrated LLM Judge, TPR/TNR & Rogan-Gladen Debiasing |
-| **10** | `poise` | `poise-eval` | `pairwise-judge-bias` | `1.89 MB` | Pairwise A/B Position Bias Control, Length Capping & LC-WinRate |
-| **11** | `plumb` | `plumb-eval` | `paired-statistical-significance` | `0.85 MB` | Paired Statistical Significance, Bootstrap BCa, Exact McNemar & TOST |
-| **12** | `weir` | `weir-eval` | `eval-harness` | `1.76 MB` | CI Deployment Regression Gate, Per-Category Thresholds & PR Reporting |
-| **13** | **`eddy`** | **`eddy-eval`** | **`online-evals-production`** | **`0.92 MB`** | **Online Production Evals, Hash Sampling, CUSUM Drift & Shadow Replay** |
+| # | Tool | Crate | Companion Skill | Binary | Primary Evaluation Role |
+|---|---|---|---|---|---|
+| **1** | [reval](https://github.com/TechTideOhio/reval) | reval | trace-error-analysis | 2.07 MB | Trace Error Analysis (Open/Axial Coding), Rubric Gates & MCP Server |
+| **2** | [gild](https://github.com/TechTideOhio/gild) | gild | golden-dataset-contract | 2.46 MB | Golden Dataset Governance, Schema Validation & Versioning |
+| **3** | [tessel](https://github.com/TechTideOhio/tessel) | tessel-eval | synthetic-eval-dimensions | 1.97 MB | Combinatorial Synthetic Scenario Generator (Pairwise Covering Arrays) |
+| **4** | [assay](https://github.com/TechTideOhio/assay) | assay-eval | deterministic-assertions-first | 2.09 MB | Deterministic Assertions First (Layers 1-5) & In-Memory RLS |
+| **5** | [tide-rill](https://github.com/TechTideOhio/tide-rill) | tide-rill | offline-retrieval-faithfulness | 1.54 MB | Offline Retrieval Ranking & Context Faithfulness |
+| **6** | [keel](https://github.com/TechTideOhio/keel) | keel-eval | trajectory-evals | 1.91 MB | Agent Trajectory Alignment & Step Efficiency (14 vs 3 calls) |
+| **7** | [temper](https://github.com/TechTideOhio/temper) | temper-eval | pass-k-reliability | 0.89 MB | Multi-Trial Reliability (pass@k vs pass^k at Real Temperature) |
+| **8** | [parley](https://github.com/TechTideOhio/parley) | parley-eval | simulated-user-evals | 1.77 MB | Simulated Users for Multi-Turn State, Memory & Policy Evals |
+| **9** | [gavel](https://github.com/TechTideOhio/gavel) | gavel-eval | llm-judge-calibration | 1.78 MB | Classifier-Calibrated LLM Judge, TPR/TNR & Rogan-Gladen Debiasing |
+| **10** | [poise](https://github.com/TechTideOhio/poise) | poise-eval | pairwise-judge-bias | 1.89 MB | Pairwise A/B Position Bias Control, Length Capping & LC-WinRate |
+| **11** | [plumb](https://github.com/TechTideOhio/plumb) | plumb-eval | paired-statistical-significance | 0.85 MB | Paired Statistical Significance, Bootstrap BCa, Exact McNemar & TOST |
+| **12** | [weir](https://github.com/TechTideOhio/weir) | weir-eval | eval-harness | 1.76 MB | CI Deployment Regression Gate, Per-Category Thresholds & PR Reporting |
+| **13** | **[eddy](https://github.com/TechTideOhio/eddy)** | **eddy-eval** | online-evals-production | 0.92 MB | **Online Production Evals, Hash Sampling, CUSUM Drift & Shadow Replay** |
+| **14** | [tare](https://github.com/TechTideOhio/tare) | tare-eval | cost-latency-economics | 0.86 MB | First-Class Cost & Latency Metrology, Tokens/Req, CPST & Pareto Gating |
+| **15** | [tether](https://github.com/TechTideOhio/tether) | tether-eval | close-the-loop-evals | 1.92 MB | Continuous Production Failure Ingest, Regression Harvesting & Model Release Gate |
 
 ---
 

@@ -231,7 +231,9 @@ impl EddySpec {
 
     pub fn validate(&self) -> Result<(), SpecError> {
         if self.suite.name.trim().is_empty() {
-            return Err(SpecError::Validation("suite.name cannot be empty".to_string()));
+            return Err(SpecError::Validation(
+                "suite.name cannot be empty".to_string(),
+            ));
         }
         if self.sampling.default_rate_bp > 10000 {
             return Err(SpecError::Validation(
